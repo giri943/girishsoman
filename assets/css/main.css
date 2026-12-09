@@ -947,7 +947,7 @@ a.chip:hover { color: var(--text); background: var(--fill-hover); }
   .showcase__tab-icon { width: 20px; height: 20px; }
   .showcase__tab-label { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
   .showcase__tab-short { display: inline; }
-  /* Five tabs only fit a phone when unselected ones show just their icon */
+  /* Six tabs only fit a phone when unselected ones show just their icon */
   .showcase__tab { flex-shrink: 0; }
   .showcase__tab[aria-selected='false'] { padding: 0.45rem; }
   .showcase__tab[aria-selected='false'] .showcase__tab-short { display: none; }
