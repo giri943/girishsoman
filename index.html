@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
 
   <title>Girish Soman — Senior Software Engineer</title>
-  <meta name="description" content="Senior Software Engineer with 5+ years building high-throughput microservices, real-time observability tooling and cloud infrastructure on Node.js, TypeScript, Next.js and AWS. Maintainer of five open-source Strapi plugins.">
+  <meta name="description" content="Senior Software Engineer with 5+ years building high-throughput microservices, real-time observability tooling and cloud infrastructure on Node.js, TypeScript, Next.js and AWS. Maintainer of six open-source Strapi plugins.">
   <meta name="author" content="Girish Soman S G">
   <link rel="canonical" href="https://giri943.github.io/girishsoman/">
 
@@ -75,7 +75,7 @@
       "https://www.linkedin.com/in/girish-soman",
       "https://www.npmjs.com/~giri943"
     ],
-    "knowsAbout": ["Node.js", "TypeScript", "Express", "Next.js", "React", "Flutter", "Dart", "AWS", "PostgreSQL", "MySQL", "MongoDB", "Mongoose", "Redis", "Strapi", "Strapi plugin development", "Two-factor authentication", "Azure Blob Storage", "Docker", "System Design"]
+    "knowsAbout": ["Node.js", "TypeScript", "Express", "Next.js", "React", "Flutter", "Dart", "AWS", "PostgreSQL", "MySQL", "MongoDB", "Mongoose", "Redis", "Strapi", "Strapi plugin development", "Two-factor authentication", "Azure Blob Storage", "Azure Communication Services", "Docker", "System Design"]
   }
   </script>
 </head>
@@ -282,7 +282,7 @@
             <p class="stat__label">Peak API response time cut</p>
           </div>
           <div class="stat" data-reveal="scale" style="--reveal-delay:160ms">
-            <div class="stat__value"><span data-count="5">0</span></div>
+            <div class="stat__value"><span data-count="6">0</span></div>
             <p class="stat__label">Open-source Strapi plugins on npm</p>
           </div>
           <div class="stat" data-reveal="scale" style="--reveal-delay:240ms">
@@ -329,7 +329,7 @@
             <h3 class="bento__title">Currently</h3>
             <p class="bento__text">
               Building real-time observability and AI messaging pipelines at Schbang,
-              remotely from Kerala, and maintaining five open-source Strapi plugins
+              remotely from Kerala, and maintaining six open-source Strapi plugins
               on the side.
             </p>
           </article>
@@ -405,8 +405,8 @@
                   <strong>Strapi platform tooling</strong>
                   Turned problems that kept recurring across client Strapi projects
                   (admin two-step verification, audit trails, bulk CSV imports, upload
-                  security and WebP conversion, Azure storage) into five open-source
-                  plugins published on npm.
+                  security and WebP conversion, Azure storage and email) into six
+                  open-source plugins published on npm.
                 </li>
               </ul>
 
@@ -421,6 +421,7 @@
                 <span class="chip">MongoDB</span>
                 <span class="chip">Strapi</span>
                 <span class="chip">Azure Blob</span>
+                <span class="chip">Azure Communication Services</span>
                 <span class="chip">Docker</span>
               </div>
             </div>
@@ -701,6 +702,13 @@
                 <span class="showcase__tab-label">Azure Blob</span>
                 <span class="showcase__tab-short" aria-hidden="true">Azure</span>
               </button>
+              <button class="showcase__tab" type="button" role="tab" id="reel-tab-email" aria-selected="false" tabindex="-1"
+                      aria-controls="reel-panel-email" data-reel="assets/video/azure-email"
+                      data-label="Screen recording and terminal output: the provider is added in config/plugins.ts, Test connection in Strapi's Settings, Email reports Connected, and a test email is sent and arrives at a local ACS stand-in with a verified signature and tracking off. A wrong access key is refused with HTTP 401 without the key being printed, and a header with a line break in it is rejected.">
+                <img class="showcase__tab-icon" src="assets/img/plugins/azure-email.svg" alt="" width="20" height="20">
+                <span class="showcase__tab-label">Azure Email</span>
+                <span class="showcase__tab-short" aria-hidden="true">Email</span>
+              </button>
             </div>
             <button class="showcase__toggle" type="button" data-showcase-toggle aria-label="Pause video">
               <svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-pause"/></svg>
@@ -903,6 +911,44 @@
                     <li><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-check"/></svg>Private containers served through short-lived, read-only signed URLs</li>
                     <li><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-check"/></svg>Azure CDN and Front Door hosts, with or without the container in the path</li>
                     <li><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-check"/></svg>Stream uploads, so plugins that re-upload files (like the WebP converter) just work</li>
+                </ul>
+              </article>
+
+              <article class="reel-panel" role="tabpanel" id="reel-panel-email" aria-labelledby="reel-tab-email"
+                       data-panel-for="assets/video/azure-email" data-npm="strapi-provider-email-azure-acs" aria-hidden="true" inert>
+                <div class="reel-panel__story">
+                  <div class="reel-panel__head">
+                    <img class="reel-panel__icon" src="assets/img/plugins/azure-email.svg" alt="" width="48" height="48">
+                    <div>
+                      <h3 class="reel-panel__title">Azure Communication Services Email</h3>
+                      <p class="reel-panel__pkg"><code>strapi-provider-email-azure-acs</code> <span class="badge oss-card__version" data-npm-version>npm</span></p>
+                    </div>
+                  </div>
+                  <p class="reel-panel__text">Sends every Strapi email, from password resets to two-factor codes and form notifications, through Azure Communication Services. Built when a client on Azure needed Strapi's emails to go out without an SMTP server to run, and without keys in the config if they preferred managed identity.</p>
+                  <div class="oss-card__install">
+                  <code><span aria-hidden="true">$ </span>npm i strapi-provider-email-azure-acs</code>
+                  <button class="btn btn--icon" type="button" data-copy="npm i strapi-provider-email-azure-acs"
+                  data-copy-label="Install command" aria-label="Copy install command for strapi-provider-email-azure-acs">
+                  <svg viewBox="0 0 24 24" width="14" height="14" aria-hidden="true"><use href="#i-copy"/></svg>
+                  </button>
+                  </div>
+                  <div class="reel-panel__meta">
+                    <span class="oss-card__downloads" data-npm-downloads></span>
+                    <div class="project__links">
+                      <a class="chip" href="https://www.npmjs.com/package/strapi-provider-email-azure-acs" target="_blank" rel="noopener noreferrer">
+                        npm <svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-arrow-ur"/></svg>
+                      </a>
+                      <a class="chip" href="https://github.com/giri943/strapi-provider-email-azure-acs" target="_blank" rel="noopener noreferrer">
+                        Source <svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-arrow-ur"/></svg>
+                      </a>
+                    </div>
+                  </div>
+                </div>
+                <ul class="reel-panel__features oss-card__features" aria-label="Highlights">
+                    <li><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-check"/></svg>A connection string, or Microsoft Entra ID: managed identity, workload identity, a service principal</li>
+                    <li><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-check"/></svg>Test connection in Settings checks the credentials without sending a thing</li>
+                    <li><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-check"/></svg>Refuses header injection, and keeps keys and recipient addresses out of every error</li>
+                    <li><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-check"/></svg>Attachments and inline images, retries and timeouts, on Microsoft's stable Azure SDK</li>
                 </ul>
               </article>
             </div>
