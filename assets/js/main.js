@@ -483,7 +483,7 @@
     { group: 'Navigate', icon: 'i-briefcase', label: 'Experience', keywords: 'role job schbang career', run: () => go('#experience') },
     { group: 'Navigate', icon: 'i-layers', label: 'Skills', keywords: 'capabilities stack tech', run: () => go('#skills') },
     { group: 'Navigate', icon: 'i-branch', label: 'Selected work', keywords: 'projects portfolio pulse', run: () => go('#work') },
-    { group: 'Navigate', icon: 'i-package', label: 'Open source', keywords: 'strapi plugins npm packages oss mfa 2fa audit csv webp azure', run: () => go('#open-source') },
+    { group: 'Navigate', icon: 'i-package', label: 'Open source', keywords: 'strapi plugins npm packages oss mfa 2fa audit csv webp azure email acs', run: () => go('#open-source') },
     { group: 'Navigate', icon: 'i-github', label: 'GitHub activity', keywords: 'contributions graph repos', run: () => go('#activity') },
     { group: 'Navigate', icon: 'i-mail', label: 'Contact', keywords: 'hire email reach out', run: () => go('#contact') },
 
@@ -506,7 +506,8 @@
     { group: 'Links', icon: 'i-shield', label: 'Audit Log plugin', keywords: 'strapi npm audit trail history security', run: () => window.open('https://www.npmjs.com/package/strapi-plugin-cms-audit-log', '_blank', 'noopener') },
     { group: 'Links', icon: 'i-layers', label: 'CSV Import & Export plugin', keywords: 'strapi npm bulk csv', run: () => window.open('https://www.npmjs.com/package/strapi-plugin-csv-import-export', '_blank', 'noopener') },
     { group: 'Links', icon: 'i-shield', label: 'Media WebP Converter plugin', keywords: 'strapi npm upload security image', run: () => window.open('https://www.npmjs.com/package/strapi-plugin-media-webp-convertor', '_blank', 'noopener') },
-    { group: 'Links', icon: 'i-cloud', label: 'Azure Blob Storage provider', keywords: 'strapi npm upload storage', run: () => window.open('https://www.npmjs.com/package/strapi-provider-upload-azure-blob', '_blank', 'noopener') }
+    { group: 'Links', icon: 'i-cloud', label: 'Azure Blob Storage provider', keywords: 'strapi npm upload storage', run: () => window.open('https://www.npmjs.com/package/strapi-provider-upload-azure-blob', '_blank', 'noopener') },
+    { group: 'Links', icon: 'i-mail', label: 'Azure Communication Services email provider', keywords: 'strapi npm email acs smtp entra managed identity', run: () => window.open('https://www.npmjs.com/package/strapi-provider-email-azure-acs', '_blank', 'noopener') }
   ];
 
   let results = [];
