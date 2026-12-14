@@ -547,7 +547,7 @@
           </p>
         </div>
 
-        <div class="projects projects--two">
+        <div class="projects projects--two projects--feature">
           <article class="card project card--interactive" data-reveal>
             <header class="project__head">
               <div>
@@ -613,28 +613,45 @@
               <div><dt>Frontend</dt><dd>Next.js</dd></div>
             </dl>
           </article>
-          <article class="card project card--interactive" data-reveal style="--reveal-delay:80ms">
-            <header class="project__head">
-              <div>
-                <h3 class="project__title">Yathra Rekha</h3>
-                <p class="project__kind">Personal product · Flutter + Node.js</p>
+          <!-- The one card with a film: full width, film beside the text. main.js
+               (initCardFilms) loads it near the viewport, plays it while visible and
+               swaps the dark or light render with the theme. -->
+          <article class="card project project--film" data-reveal>
+            <figure class="project__film" data-card-film="assets/video/yathra-rekha">
+              <video class="project__video" muted loop playsinline preload="none"
+                     width="1280" height="800" poster="assets/video/yathra-rekha-dark.jpg"
+                     aria-label="Yathra Rekha demo: the dashboard, adding a trip with the start km filled in, adding a vehicle from its RC, a fuel can shared between vehicles, savari and contract bills with a trip sheet, driver pay slips, and the Telegram bot: reminders, adding a trip from the chat, and each vehicle's profit and fuel cost"></video>
+              <button class="project__film-toggle" type="button" data-film-toggle aria-label="Pause video">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-pause"/></svg>
+              </button>
+              <span class="showcase__hint" aria-hidden="true">Tap for full screen</span>
+            </figure>
+            <div class="project__body">
+              <header class="project__head">
+                <div>
+                  <h3 class="project__title">Yathra Rekha</h3>
+                  <p class="project__kind">Personal product · Flutter + Node.js</p>
+                </div>
+                <span class="project__arrow" aria-hidden="true"><svg viewBox="0 0 24 24"><use href="#i-pin"/></svg></span>
+              </header>
+              <p class="project__text">
+                A Malayalam-language app for a family-run vehicle-hire business in Kerala:
+                vehicles and their papers, trips priced from the meter, drivers' pay and
+                expenses. It produces bills with a trip sheet, savari receipts and driver
+                salary statements as PDFs, and a Telegram bot sends the daily reminders and
+                month-end bills. A Flutter app with an Express and MongoDB API, designed and
+                shipped solo.
+              </p>
+              <dl class="project__impact">
+                <div><dt>App</dt><dd>Flutter · Dart</dd></div>
+                <div><dt>API</dt><dd>Express · MongoDB</dd></div>
+                <div><dt>Bot</dt><dd>Telegram</dd></div>
+              </dl>
+              <div class="project__links">
+                <a class="chip" href="https://github.com/giri943/yathra-rekha-node-api" target="_blank" rel="noopener noreferrer">
+                  Source <svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-arrow-ur"/></svg>
+                </a>
               </div>
-              <span class="project__arrow" aria-hidden="true"><svg viewBox="0 0 24 24"><use href="#i-pin"/></svg></span>
-            </header>
-            <p class="project__text">
-              A Malayalam-language vehicle and contract management app for a family-run
-              vehicle-hire business in Kerala, covering vehicles, trips, drivers, expenses
-              and billing PDFs. A Flutter app for Android and web, an Express and MongoDB
-              API behind it, designed and shipped solo.
-            </p>
-            <dl class="project__impact">
-              <div><dt>App</dt><dd>Flutter · Dart</dd></div>
-              <div><dt>API</dt><dd>Express · MongoDB</dd></div>
-            </dl>
-            <div class="project__links">
-              <a class="chip" href="https://github.com/giri943/yathra-rekha-node-api" target="_blank" rel="noopener noreferrer">
-                Source <svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-arrow-ur"/></svg>
-              </a>
             </div>
           </article>
         </div>
