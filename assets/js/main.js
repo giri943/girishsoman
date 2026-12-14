@@ -1036,6 +1036,92 @@
     }, { threshold: 0.35 }).observe(frame);
   }
 
+  /* ------------------------------------------------- films on project cards */
+
+  /* A project card's own film: one <video>, the dark or light render following the
+     theme. Like the showcase, nothing downloads until the card is near the
+     viewport, it plays only while visible, and with reduced motion on it waits
+     for the play button. */
+  function initCardFilms() {
+    const POSTER_TIME = 1.8;
+    const themeName = () => (document.documentElement.dataset.theme === 'light' ? 'light' : 'dark');
+
+    $$('[data-card-film]').forEach((figure) => {
+      const video = $('video', figure);
+      const toggle = $('[data-film-toggle]', figure);
+      if (!video || !toggle) return;
+      const base = () => figure.dataset.cardFilm + '-' + themeName();
+      let userPaused = prefersReducedMotion();
+      let inView = false;
+      let started = false;
+
+      const setIcon = () => {
+        $('use', toggle).setAttribute('href', video.paused ? '#i-play' : '#i-pause');
+        toggle.setAttribute('aria-label', video.paused ? 'Play video' : 'Pause video');
+      };
+
+      /* Load `src` and continue from `at`, playing if it was playing */
+      const load = (at, play) => {
+        video.preload = 'auto';
+        video.addEventListener('loadedmetadata', () => {
+          video.currentTime = Math.min(at, Math.max(0, video.duration - 0.1));
+          if (play) video.play().catch(() => {});
+        }, { once: true });
+        video.src = base() + '.mp4';
+      };
+
+      const start = () => {
+        if (started) return;
+        started = true;
+        load(POSTER_TIME, false);
+      };
+
+      const sync = () => {
+        if (inView && !userPaused) {
+          start();
+          video.play().catch(() => {});
+        } else if (!video.paused) {
+          video.pause();
+        }
+      };
+
+      video.addEventListener('play', setIcon);
+      video.addEventListener('pause', setIcon);
+
+      toggle.addEventListener('click', (event) => {
+        event.stopPropagation();
+        userPaused = !video.paused;
+        if (userPaused) video.pause();
+        else { start(); video.play().catch(() => {}); }
+      });
+
+      /* Theme change: the other render, from the same moment */
+      new MutationObserver(() => {
+        video.poster = base() + '.jpg';
+        if (started) load(video.currentTime + 0.12, !video.paused);
+      }).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
+      video.poster = base() + '.jpg';
+      setIcon();
+
+      /* Phones: the film is composed for a wide screen, so a tap opens it full screen */
+      const phone = window.matchMedia('(max-width: 640px)');
+      figure.addEventListener('click', () => {
+        if (!phone.matches) return;
+        userPaused = false;
+        start();
+        video.play().catch(() => {});
+        if (video.requestFullscreen) video.requestFullscreen().catch(() => {});
+        else if (video.webkitEnterFullscreen) video.webkitEnterFullscreen();
+      });
+
+      if (!('IntersectionObserver' in window)) { inView = true; sync(); return; }
+      new IntersectionObserver((entries) => {
+        inView = entries[0].isIntersecting;
+        sync();
+      }, { threshold: 0.35 }).observe(figure);
+    });
+  }
+
   /* ---------------------------------------------------- npm integration */
 
   /* Version and monthly downloads per plugin card. The static markup already
@@ -1107,6 +1193,7 @@
     initGitHub();
     initNpm();
     initShowcase();
+    initCardFilms();
     initCV();
     initMisc();
 
