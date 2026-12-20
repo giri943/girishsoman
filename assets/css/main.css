@@ -810,6 +810,7 @@ a.chip:hover { color: var(--text); background: var(--fill-hover); }
 .project__kind { margin-top: var(--space-1); font-size: var(--fs-sm); color: var(--text-tertiary); }
 .oss-card .project__kind { font-family: var(--font-mono); font-size: var(--fs-2xs); letter-spacing: 0; }
 .project__text { font-size: var(--fs-sm); color: var(--text-secondary); line-height: 1.6; }
+.project__text > p + p { margin-top: var(--space-3); }
 .project__impact { display: flex; flex-wrap: wrap; gap: var(--space-2) var(--space-5); margin-top: auto; padding-top: var(--space-4); border-top: 1px solid var(--border); }
 .project__impact > div { display: flex; flex-direction: column; gap: 2px; }
 .project__impact dt { font-size: var(--fs-2xs); color: var(--text-tertiary); }
