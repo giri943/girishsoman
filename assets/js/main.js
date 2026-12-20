@@ -211,7 +211,7 @@
     const y = window.scrollY;
 
     if (header) header.setAttribute('data-condensed', String(y > 8));
-    if (toTopBtn) toTopBtn.setAttribute('data-visible', String(y > 600));
+    if (toTopBtn) toTopBtn.setAttribute('data-visible', String(y > window.innerHeight * 2));
 
     updateScrollSpy();
   });
@@ -479,17 +479,16 @@
   }
 
   const COMMANDS = [
-    { group: 'Navigate', icon: 'i-code', label: 'About', keywords: 'intro bio how i work', run: () => go('#about') },
-    { group: 'Navigate', icon: 'i-briefcase', label: 'Experience', keywords: 'role job schbang career', run: () => go('#experience') },
-    { group: 'Navigate', icon: 'i-layers', label: 'Skills', keywords: 'capabilities stack tech', run: () => go('#skills') },
-    { group: 'Navigate', icon: 'i-branch', label: 'Selected work', keywords: 'projects portfolio pulse', run: () => go('#work') },
+    { group: 'Navigate', icon: 'i-branch', label: 'Selected work', keywords: 'projects portfolio yathra rekha pulse ai video campaign', run: () => go('#work') },
     { group: 'Navigate', icon: 'i-package', label: 'Open source', keywords: 'strapi plugins npm packages oss mfa 2fa audit csv webp azure email acs', run: () => go('#open-source') },
-    { group: 'Navigate', icon: 'i-github', label: 'GitHub activity', keywords: 'contributions graph repos', run: () => go('#activity') },
+    { group: 'Navigate', icon: 'i-briefcase', label: 'Experience', keywords: 'role job schbang career', run: () => go('#experience') },
+    { group: 'Navigate', icon: 'i-github', label: 'Shipping cadence', keywords: 'github contributions graph activity', run: () => go('#cadence') },
+    { group: 'Navigate', icon: 'i-code', label: 'Recommendations', keywords: 'testimonials quotes references linkedin colleagues', run: () => go('#recommendations') },
+    { group: 'Navigate', icon: 'i-code', label: 'About', keywords: 'intro bio how i work', run: () => go('#about') },
+    { group: 'Navigate', icon: 'i-layers', label: 'Skills', keywords: 'capabilities stack tech claude', run: () => go('#skills') },
     { group: 'Navigate', icon: 'i-mail', label: 'Contact', keywords: 'hire email reach out', run: () => go('#contact') },
 
     { group: 'Actions', icon: 'i-copy', label: 'Copy email address', keywords: 'clipboard mail', hint: EMAIL, run: () => copyText(EMAIL, 'Email address') },
-    { group: 'Actions', icon: 'i-phone', label: 'Copy primary phone', keywords: 'mobile call number', hint: '+91 94461 14870', run: () => copyText('+919446114870', 'Phone number') },
-    { group: 'Actions', icon: 'i-phone', label: 'Copy alternate phone', keywords: 'mobile call number', hint: '+91 70122 04262', run: () => copyText('+917012204262', 'Phone number') },
     { group: 'Actions', icon: 'i-mail', label: 'Send an email', keywords: 'contact hire', run: () => { window.location.href = 'mailto:' + EMAIL; } },
     { group: 'Actions', icon: 'i-download', label: 'Download CV', keywords: 'resume pdf cv', run: () => downloadCV() },
     { group: 'Actions', icon: 'i-printer', label: 'Print this page', keywords: 'print paper', run: () => window.print() },
@@ -674,18 +673,6 @@
     }
   }
 
-  /* "Today", "Yesterday", "5 days ago", then a plain date past a fortnight */
-  function relativeDay(isoDate) {
-    const day = new Date(isoDate + 'T00:00:00');
-    const today = new Date();
-    today.setHours(0, 0, 0, 0);
-    const diff = Math.round((today - day) / 86400000);
-    if (diff <= 0) return 'Today';
-    if (diff === 1) return 'Yesterday';
-    if (diff < 14) return `${diff} days ago`;
-    return day.toLocaleDateString(undefined, { day: 'numeric', month: 'short', year: 'numeric' });
-  }
-
   /* GitHub allows 60 anonymous API requests an hour per IP address, and people
      on a shared network (an office, some mobile carriers) share that budget.
      Responses are cached in the browser for six hours, trimmed to the fields the
@@ -714,108 +701,61 @@
       });
   }
 
-  function initGitHub() {
-    const cards = $$('[data-gh-account]');
-    if (!cards.length) return;
+  /* One calendar for several accounts (work and personal), merged by date.
+     Each account's days come from a public proxy over GitHub's contribution
+     data (the official endpoint is GraphQL-only and needs a token, which cannot
+     live in a static page). Levels are recomputed from the combined counts the
+     way GitHub does it: quartiles of the days with any activity. If one account
+     fails, the other still shows; if both fail, the card says so. */
+  function mergeContributions(lists) {
+    const byDate = new Map();
+    lists.forEach((days) => days.forEach((day) => {
+      byDate.set(day.date, (byDate.get(day.date) || 0) + (day.count || 0));
+    }));
+    const dates = Array.from(byDate.keys()).sort();
+    const active = dates.map((d) => byDate.get(d)).filter((n) => n > 0).sort((a, b) => a - b);
+    const q = (p) => (active.length ? active[Math.floor(p * (active.length - 1))] : 0);
+    const [q1, q2, q3] = [q(0.25), q(0.5), q(0.75)];
+    return dates.map((date) => {
+      const count = byDate.get(date);
+      const level = count === 0 ? 0 : count <= q1 ? 1 : count <= q2 ? 2 : count <= q3 ? 3 : 4;
+      return { date, count, level };
+    });
+  }
 
-    cards.forEach((card) => {
-      const user = card.dataset.ghAccount;
+  function initCadence() {
+    const card = $('[data-gh-combined]');
+    if (!card) return;
 
-      const fill = (key, value) => {
-        const el = $(`[data-gh="${key}"]`, card);
-        if (!el) return;
-        el.classList.remove('is-loading');
-        el.textContent = value;
-      };
+    const users = card.dataset.ghCombined.split(',').map((u) => u.trim()).filter(Boolean);
+    const total = $('[data-gh-total]', card);
+    const note = $('[data-cal-note]', card);
 
-      const note = $('[data-cal-note]', card);
+    const requests = users.map((user) =>
+      cachedJSON(`https://github-contributions-api.jogruber.de/v4/${user}?y=last`,
+        (data) => (Array.isArray(data.contributions)
+          ? data.contributions.map((d) => ({ date: d.date, count: d.count || 0 }))
+          : []))
+        .catch(() => null)
+    );
 
-      /* "Last active" prefers the contribution calendar, which counts private
-         work. The newest public push is only a fallback: on a work account it
-         can be years behind. Whichever request lands first, the calendar wins. */
-      let activeFromCalendar = false;
-      let pushedFallback = null;
+    Promise.all(requests).then((results) => {
+      const lists = results.filter((days) => Array.isArray(days) && days.length);
+      if (total) total.classList.remove('is-loading');
 
-      /* Profile: repo count, account age, freshest public push. The avatar comes
-         from github.com/<user>.png in the markup, which does not use the API. */
-      cachedJSON(`https://api.github.com/users/${user}`, (d) => ({
-        public_repos: d.public_repos,
-        created_at: d.created_at
-      }))
-        .then((data) => {
-          fill('repos', String(data.public_repos ?? '—'));
+      if (!lists.length) {
+        if (total) total.textContent = '—';
+        if (note) { note.hidden = false; note.textContent = 'Contribution graph unavailable right now ·'; }
+        return;
+      }
 
-          if (data.created_at) {
-            const years = Math.max(
-              1,
-              Math.floor((Date.now() - new Date(data.created_at)) / 31557600000)
-            );
-            fill('years', String(years));
-          }
+      const days = mergeContributions(lists);
+      renderCalendar(card, days);
+      if (total) total.textContent = days.reduce((sum, d) => sum + d.count, 0).toLocaleString();
 
-          return cachedJSON(
-            `https://api.github.com/users/${user}/repos?per_page=100&sort=pushed`,
-            (list) => (Array.isArray(list) ? list.map((r) => ({ language: r.language, pushed_at: r.pushed_at })) : [])
-          ).catch(() => []);
-        })
-        .then((repos) => {
-          if (!Array.isArray(repos) || !repos.length) return;
-
-          const tally = repos.reduce((acc, repo) => {
-            if (repo.language) acc[repo.language] = (acc[repo.language] || 0) + 1;
-            return acc;
-          }, {});
-          const top = Object.keys(tally).sort((a, b) => tally[b] - tally[a])[0];
-          if (top) fill('language', top);
-
-          const pushed = repos[0] && repos[0].pushed_at;
-          if (pushed) {
-            pushedFallback = new Date(pushed).toLocaleDateString(undefined, {
-              month: 'short',
-              year: 'numeric'
-            });
-            if (!activeFromCalendar) fill('active', pushedFallback);
-          }
-        })
-        .catch(() => { /* settled by the sweep below */ })
-        .finally(() => {
-          $$('[data-gh].is-loading', card).forEach((el) => {
-            el.classList.remove('is-loading');
-            el.textContent = '—';
-          });
-        });
-
-      /* Contribution calendar. Public proxy over GitHub's contribution data —
-         the official endpoint is GraphQL-only and needs a token, which cannot
-         live in a static page. Returns a per-day level of 0-4. */
-      fetch(`https://github-contributions-api.jogruber.de/v4/${user}?y=last`)
-        .then((res) => {
-          if (!res.ok) throw new Error('contributions ' + res.status);
-          return res.json();
-        })
-        .then((data) => {
-          const days = Array.isArray(data.contributions) ? data.contributions : [];
-          if (!days.length) throw new Error('no contribution data');
-
-          renderCalendar(card, days);
-
-          const total = days.reduce((sum, day) => sum + (day.count || 0), 0);
-          fill('contributions', total.toLocaleString());
-
-          const lastDay = days.filter((day) => day.count > 0).pop();
-          if (lastDay) {
-            activeFromCalendar = true;
-            fill('active', relativeDay(lastDay.date));
-          }
-          if (note) {
-            note.textContent = `${total.toLocaleString()} contributions in the last year`;
-          }
-        })
-        .catch(() => {
-          fill('contributions', '—');
-          if (pushedFallback) fill('active', pushedFallback);
-          if (note) note.textContent = 'Contribution graph unavailable right now';
-        });
+      /* On a phone the calendar scrolls sideways: start at the latest weeks */
+      const scroller = $('.cal-scroll', card);
+      if (scroller) scroller.scrollLeft = scroller.scrollWidth;
     });
   }
 
@@ -1149,12 +1089,19 @@
       .then((res) => (res.ok ? res.json() : null))
       .then((data) => {
         if (!data) return;
+        let sum = 0;
         cards.forEach((card) => {
           const entry = names.length === 1 ? data : data[card.dataset.npm];
           const el = $('[data-npm-downloads]', card);
-          if (!el || !entry || !entry.downloads) return;
-          el.innerHTML = `<strong>${entry.downloads.toLocaleString()}</strong> downloads last month`;
+          if (!entry || !entry.downloads) return;
+          sum += entry.downloads;
+          if (el) el.innerHTML = `<strong>${entry.downloads.toLocaleString()}</strong> downloads last month`;
         });
+        const totalEl = $('[data-npm-total]');
+        if (totalEl && sum > 0) {
+          totalEl.innerHTML = `<strong>${sum.toLocaleString()}</strong> downloads last month across all ${names.length} packages.`;
+          totalEl.hidden = false;
+        }
       })
       .catch(() => {});
   }
@@ -1190,7 +1137,7 @@
     initReveals();
     initDrawer();
     initPalette();
-    initGitHub();
+    initCadence();
     initNpm();
     initShowcase();
     initCardFilms();
